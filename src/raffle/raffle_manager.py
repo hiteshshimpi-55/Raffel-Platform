@@ -35,11 +35,13 @@ class RaffleManager:
                     data = json.load(f)
                     self.participants = data.get('participants', {})
                     self.winners = set(data.get('winners', []))
+                    self.last_sync_timestamp = data.get('last_sync_timestamp')
                     self.logger.info(f"Loaded {len(self.participants)} participants and {len(self.winners)} winners")
         except Exception as e:
             self.logger.error(f"Error loading raffle data: {e}")
             self.participants = {}
             self.winners = set()
+            self.last_sync_timestamp = None
     
     def _save_raffle_data(self):
         """Save raffle data to persistent storage"""
@@ -48,7 +50,8 @@ class RaffleManager:
             data = {
                 'participants': self.participants,
                 'winners': list(self.winners),
-                'last_updated': datetime.now(timezone.utc).isoformat()
+                'last_updated': datetime.now(timezone.utc).isoformat(),
+                'last_sync_timestamp': self.last_sync_timestamp
             }
             with open(self.raffle_data_file, 'w') as f:
                 json.dump(data, f, indent=2)
@@ -167,3 +170,13 @@ class RaffleManager:
         except Exception as e:
             self.logger.error(f"Error resetting raffle: {e}")
             return False
+    
+    def get_last_sync_timestamp(self) -> Optional[str]:
+        """Get the last sync timestamp"""
+        return self.last_sync_timestamp
+    
+    def update_last_sync_timestamp(self):
+        """Update the last sync timestamp to current time"""
+        self.last_sync_timestamp = datetime.now(timezone.utc).isoformat()
+        self._save_raffle_data()
+        self.logger.debug(f"Updated last sync timestamp: {self.last_sync_timestamp}")

@@ -145,9 +145,9 @@ class RaffleService:
     
     def _sync_participants(self):
         """Sync new participants from Google Sheets"""
-        try:
+        try:            
             # Get new responses since last sync
-            new_responses = self.sheets_service.get_new_responses_since(None)
+            new_responses = self.sheets_service.get_form_responses()
             
             added_count = 0
             for response in new_responses:
@@ -158,6 +158,7 @@ class RaffleService:
                     self.logger.warning(f"Invalid response (missing {validation['missing_fields']}): {response}")
                     continue
                 
+                self.logger.info(f"Valid response: {response}")
                 # Check if participant already exists
                 existing_participant = self.raffle_manager.get_participant_by_email(response['email'])
                 if existing_participant:
@@ -174,6 +175,7 @@ class RaffleService:
                 self.email_service.send_ticket_confirmation(participant)
                 
                 added_count += 1
+            
             
             if added_count > 0:
                 self.logger.info(f"Added {added_count} new participants from Google Sheets")

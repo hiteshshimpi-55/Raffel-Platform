@@ -317,6 +317,30 @@ def api_scheduler_start():
         logger.error(f"Error starting scheduler: {e}")
         return jsonify({'success': False, 'message': str(e)})
 
+@app.route('/api/scheduler/cleanup', methods=['POST'])
+def api_scheduler_cleanup():
+    """Clean up duplicate scheduler jobs"""
+    try:
+        success = scheduler_service.cleanup_duplicate_jobs()
+        if success:
+            return jsonify({'success': True, 'message': 'Duplicate jobs cleaned up successfully'})
+        else:
+            return jsonify({'success': False, 'message': 'Failed to clean up duplicate jobs'})
+    except Exception as e:
+        logger.error(f"Error cleaning up scheduler: {e}")
+        return jsonify({'success': False, 'message': str(e)})
+
+@app.route('/api/scheduler/global-status', methods=['GET'])
+def api_scheduler_global_status():
+    """Get global status of all scheduler instances"""
+    try:
+        from raffle.scheduler_service import SchedulerService
+        status = SchedulerService.get_global_status()
+        return jsonify({'success': True, 'data': status})
+    except Exception as e:
+        logger.error(f"Error getting global scheduler status: {e}")
+        return jsonify({'success': False, 'message': str(e)})
+
 @app.route('/api/scheduler/stop', methods=['POST'])
 def api_scheduler_stop():
     """Stop the scheduler"""

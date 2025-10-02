@@ -2,8 +2,9 @@ import logging
 from typing import Dict, List, Optional, Any
 import resend
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 import base64
+import pytz
 from .template_loader import EmailTemplateLoader
 
 class EmailService:
@@ -30,6 +31,25 @@ class EmailService:
         
         # Logo path for email headers
         self.logo_path = os.path.join(config.BASE_DIR, 'static', 'assets', 'header12.png')
+        
+        # San Francisco timezone
+        self.sf_timezone = pytz.timezone('America/Los_Angeles')
+    
+    def _format_timestamp_sf(self, timestamp_str: str) -> str:
+        """Format timestamp string to San Francisco timezone"""
+        try:
+            # Parse the ISO timestamp
+            dt = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
+            
+            # Convert to San Francisco timezone
+            sf_dt = dt.astimezone(self.sf_timezone)
+            
+            # Format for display
+            return sf_dt.strftime('%B %d, %Y at %I:%M %p %Z')
+        except Exception as e:
+            self.logger.error(f"Error formatting timestamp {timestamp_str}: {e}")
+            # Fallback to original formatting
+            return datetime.fromisoformat(timestamp_str).strftime('%B %d, %Y at %I:%M %p')
     
     def _create_attachment(self, file_path: str) -> Dict[str, str]:
         """Create an attachment for Resend email"""
@@ -106,12 +126,6 @@ class EmailService:
             
             # Prepare attachments and embedded images separately
             email_attachments = []
-            embedded_images = []
-            
-            # Add logo as embedded image for email headers
-            logo_embedded = self._create_embedded_image(self.logo_path, 'header12.png')
-            if logo_embedded:
-                embedded_images.append(logo_embedded)
             
             # Add other attachments if provided
             if attachments:
@@ -124,9 +138,6 @@ class EmailService:
             if email_attachments:
                 email_data["attachments"] = email_attachments
             
-            # Add embedded images to email data if any
-            if embedded_images:
-                email_data["attachments"] = email_data.get("attachments", []) + embedded_images
             
             # Send email using Resend
             response = resend.Emails.send(email_data)
@@ -151,7 +162,7 @@ class EmailService:
         context = {
             'participant_name': participant.get('name', 'Participant'),
             'ticket_id': participant['ticket_id'],
-            'entry_time_formatted': datetime.fromisoformat(participant['entry_time']).strftime('%B %d, %Y at %I:%M %p')
+            'entry_time_formatted': self._format_timestamp_sf(participant['entry_time'])
         }
         
         # Render templates
@@ -181,7 +192,7 @@ class EmailService:
         context = {
             'participant_name': winner.get('name', 'Winner'),
             'ticket_id': winner['ticket_id'],
-            'win_time_formatted': datetime.fromisoformat(winner.get('win_time', winner['entry_time'])).strftime('%B %d, %Y at %I:%M %p')
+            'win_time_formatted': self._format_timestamp_sf(winner.get('win_time', winner['entry_time']))
         }
         
         # Render templates
