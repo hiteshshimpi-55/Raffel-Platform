@@ -1,0 +1,12 @@
+Hi {{ participant_name }},
+
+Fantastic news, you've won the Flexprice Raffle at Vapicon.
+
+Winning Ticket: #{{ ticket_id }}
+Selected on: {{ win_time_formatted }}
+
+Please keep this email as proof of your win. Our team will contact you shortly with details on how to claim your prize.
+
+Congratulations again and thank you for participating! 🎊
+
+Team Flexprice

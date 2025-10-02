@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raffle Entry Confirmation</title>
+  <style>
+     body { 
+            font-family: Arial, sans-serif; 
+            line-height: 1.6; 
+            color: #333; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            overflow: hidden;
+        }
+        .header { 
+            color: white; 
+            text-align: center;  
+        }
+        .logo {
+            max-width: 100%;
+            height: auto;
+        }
+        .content {
+            padding: 30px 20px;
+        }
+        .content p {
+            margin: 15px 0;
+            font-size: 16px;
+        }
+        .footer { 
+            text-align: center; 
+            padding:2px; 
+            color: #666; 
+            font-size: 12px; 
+            background-color: #f5f5f5;
+
+        }
+        .footer a {
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <!-- <img src="../../../static/assets/header12.png" alt="Flexprice Logo" class="logo"> -->
+      <img src="cid:header12.png" alt="Flexprice Logo" class="logo">
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <p>Hi {{ participant_name }},</p>
+      <p>You’re in! Your entry to the Flexprice Raffle at Vapicon has been confirmed.</p>
+      <p>Your Ticket: #{{ ticket_id }}</p>
+      <p>Entry Time: {{ entry_time_formatted }}</p>
+      <p>📌 Keep this email safe, it’s your official raffle ticket.</p>
+      <p>What happens next:</p>
+      <ul>
+        <li>Our team will manually start the raffle when ready.</li>
+        <li>You’ll receive a notification email 10 minutes before winner selection.</li>
+        <li>If you win, you’ll get a confirmation email with prize details.</li>
+        <li>Each ticket is valid for one win only.</li>
+      </ul>    
+      <p>Good luck, and see you at the booth! 🍀</p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Team <a href="https://flexprice.io"> Flexprice</a></p>
+    </div>
+  </div>
+</body>
+</html>
+

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexPrice Raffle Wheel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .wheel {
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            position: relative;
+            border: 8px solid #fff;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            background: conic-gradient(
+                #ff6b6b 0deg 60deg,
+                #4ecdc4 60deg 120deg,
+                #45b7d1 120deg 180deg,
+                #96ceb4 180deg 240deg,
+                #feca57 240deg 300deg,
+                #ff9ff3 300deg 360deg
+            );
+        }
+
+        .wheel-spinning {
+            animation: spin 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(var(--spin-rotation, 1800deg)); }
+        }
+
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .flexprice-logo {
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #fff;
+            z-index: 5;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        .participant-name {
+            transform: rotate(30deg);
+            white-space: nowrap;
+            text-align: center;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 20;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-spin {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-spin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        .btn-spin:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-reset {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(78, 205, 196, 0.6);
+        }
+
+        .winner-display {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 15;
+        }
+
+        .winner-display.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .winner-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .winner-name {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 5px;
+        }
+
+        .winner-ticket {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 20;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @media (max-width: 768px) {
+            .wheel-container {
+                width: 400px;
+                height: 400px;
+            }
+            
+            .wheel {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .participant-name {
+                font-size: 12px;
+                max-width: 80px;
+            }
+            
+            .btn {
+                padding: 12px 24px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        
+        <div class="wheel" id="wheel">
+            <!-- Wheel segments will be dynamically generated -->
+        </div>
+        
+        <div class="wheel-center">
+            <div class="flexprice-logo">
+                FLEX<br>PRICE
+            </div>
+        </div>
+        
+        <div class="winner-display" id="winnerDisplay">
+            <div class="winner-title">🎉 WINNER! 🎉</div>
+            <div class="winner-name" id="winnerName"></div>
+            <div class="winner-ticket" id="winnerTicket"></div>
+        </div>
+        
+        <div class="loading" id="loading" style="display: none;">
+            <div class="spinner"></div>
+            Loading participants...
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button class="btn btn-spin" id="spinBtn" onclick="spinWheel()">SPIN WHEEL</button>
+        <button class="btn btn-reset" id="resetBtn" onclick="resetWheel()">RESET</button>
+    </div>
+
+    <script>
+        let participants = [];
+        let isSpinning = false;
+        let currentRotation = 0;
+
+        // Load participants from the API
+        async function loadParticipants() {
+            try {
+                document.getElementById('loading').style.display = 'block';
+                const response = await fetch('/api/participants');
+                const data = await response.json();
+                
+                if (data.success) {
+                    participants = data.participants || [];
+                    createWheelSegments();
+                } else {
+                    console.error('Failed to load participants:', data.message);
+                    participants = [];
+                }
+            } catch (error) {
+                console.error('Error loading participants:', error);
+                participants = [];
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+
+        // Create wheel segments
+        function createWheelSegments() {
+            const wheel = document.getElementById('wheel');
+            wheel.innerHTML = '';
+            
+            if (participants.length === 0) {
+                wheel.innerHTML = '<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 18px; text-align: center;">No participants available</div>';
+                return;
+            }
+
+            const segmentAngle = 360 / participants.length;
+            
+            participants.forEach((participant, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.transform = `rotate(${index * segmentAngle}deg)`;
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'participant-name';
+                nameDiv.textContent = participant.name || 'Anonymous';
+                nameDiv.title = participant.name || 'Anonymous';
+                
+                segment.appendChild(nameDiv);
+                wheel.appendChild(segment);
+            });
+        }
+
+        // Spin the wheel
+        async function spinWheel() {
+            if (isSpinning || participants.length === 0) return;
+            
+            isSpinning = true;
+            const spinBtn = document.getElementById('spinBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const winnerDisplay = document.getElementById('winnerDisplay');
+            
+            spinBtn.disabled = true;
+            resetBtn.disabled = true;
+            winnerDisplay.classList.remove('show');
+            
+            // Calculate random rotation (multiple full rotations + random segment)
+            const segmentAngle = 360 / participants.length;
+            const randomSegment = Math.floor(Math.random() * participants.length);
+            const extraRotations = 5 + Math.random() * 5; // 5-10 full rotations
+            const finalAngle = extraRotations * 360 + (360 - randomSegment * segmentAngle);
+            
+            // Apply rotation
+            const wheel = document.getElementById('wheel');
+            wheel.style.setProperty('--spin-rotation', `${finalAngle}deg`);
+            wheel.classList.add('wheel-spinning');
+            
+            // Wait for animation to complete
+            setTimeout(async () => {
+                wheel.classList.remove('wheel-spinning');
+                wheel.style.transform = `rotate(${currentRotation + finalAngle}deg)`;
+                currentRotation += finalAngle;
+                
+                // Select winner
+                const winner = participants[randomSegment];
+                showWinner(winner);
+                
+                // Send winner selection to backend
+                try {
+                    const response = await fetch('/api/select-winner', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ ticket_id: winner.ticket_id })
+                    });
+                    
+                    const result = await response.json();
+                    if (result.success) {
+                        console.log('Winner selected successfully:', result.winner);
+                    } else {
+                        console.error('Failed to select winner:', result.message);
+                    }
+                } catch (error) {
+                    console.error('Error selecting winner:', error);
+                }
+                
+                isSpinning = false;
+                spinBtn.disabled = false;
+                resetBtn.disabled = false;
+                
+                // Remove winner from participants list
+                participants = participants.filter(p => p.ticket_id !== winner.ticket_id);
+                createWheelSegments();
+            }, 4000);
+        }
+
+        // Show winner
+        function showWinner(winner) {
+            const winnerDisplay = document.getElementById('winnerDisplay');
+            const winnerName = document.getElementById('winnerName');
+            const winnerTicket = document.getElementById('winnerTicket');
+            
+            winnerName.textContent = winner.name || 'Anonymous';
+            winnerTicket.textContent = `Ticket: ${winner.ticket_id}`;
+            
+            winnerDisplay.classList.add('show');
+            
+            // Hide winner display after 5 seconds
+            setTimeout(() => {
+                winnerDisplay.classList.remove('show');
+            }, 5000);
+        }
+
+        // Reset wheel
+        function resetWheel() {
+            if (isSpinning) return;
+            
+            const wheel = document.getElementById('wheel');
+            const winnerDisplay = document.getElementById('winnerDisplay');
+            
+            wheel.style.transform = 'rotate(0deg)';
+            currentRotation = 0;
+            winnerDisplay.classList.remove('show');
+            
+            // Reload participants
+            loadParticipants();
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadParticipants();
+        });
+
+        // Keyboard controls
+        document.addEventListener('keydown', function(event) {
+            if (event.code === 'Space' && !isSpinning) {
+                event.preventDefault();
+                spinWheel();
+            } else if (event.code === 'KeyR' && !isSpinning) {
+                event.preventDefault();
+                resetWheel();
+            }
+        });
+    </script>
+</body>
+</html>

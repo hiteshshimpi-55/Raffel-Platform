@@ -1,0 +1,20 @@
+Raffle Entry Confirmation
+
+Hi {{ participant_name }},
+
+You're in! Your entry to the Flexprice Raffle at Vapicon has been confirmed.
+
+Your Ticket: #{{ ticket_id }}
+Entry Time: {{ entry_time_formatted }}
+
+📌 Keep this email safe, it's your official raffle ticket.
+
+What happens next:
+- Our team will manually start the raffle when ready.
+- You'll receive a notification email 10 minutes before winner selection.
+- If you win, you'll get a confirmation email with prize details.
+- Each ticket is valid for one win only.
+
+Good luck, and see you at the booth! 🍀
+
+Team Flexprice

@@ -1,0 +1,11 @@
+Raffle Winner Selection Alert
+
+Hello {{ participant_name }},
+
+It's almost time! In {{ minutes_before }} minutes, we'll be selecting the winner of the Flexprice Raffle at Vapicon.
+
+Come to the booth to witness the selection live.
+
+Best of luck! 🍀
+
+Team Flexprice

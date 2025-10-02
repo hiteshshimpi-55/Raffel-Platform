@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Raffle Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="h2 mb-4">
+            <i class="bi bi-speedometer2"></i> Dashboard
+            <small class="text-muted">- {{ config.RAFFLE_NAME }}</small>
+        </h1>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people fs-1 mb-2"></i>
+                <h3 class="card-title">{{ stats.total_participants }}</h3>
+                <p class="card-text">Total Participants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-success h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-trophy fs-1 mb-2"></i>
+                <h3 class="card-title">{{ stats.total_winners }}</h3>
+                <p class="card-text">Total Winners</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-warning h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-check fs-1 mb-2"></i>
+                <h3 class="card-title">{{ stats.eligible_participants }}</h3>
+                <p class="card-text">Eligible Participants</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card stat-card-info h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-percent fs-1 mb-2"></i>
+                <h3 class="card-title">{{ "%.1f"|format(stats.completion_rate * 100) }}%</h3>
+                <p class="card-text">Completion Rate</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning-charge"></i> Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-2">
+                        <button class="btn btn-warning w-100" onclick="startRaffle()">
+                            <i class="bi bi-play-circle"></i> Start Raffle
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <button class="btn btn-success w-100" onclick="selectWinner()">
+                            <i class="bi bi-trophy"></i> Select Winner Now
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <button class="btn btn-info w-100" onclick="syncParticipants()">
+                            <i class="bi bi-arrow-repeat"></i> Sync Participants
+                        </button>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-4 mb-2">
+                        <button class="btn btn-primary w-100" onclick="generateQR()">
+                            <i class="bi bi-qr-code"></i> Generate QR Code
+                        </button>
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <a href="{{ url_for('wheel') }}" class="btn btn-success w-100" target="_blank">
+                            <i class="bi bi-arrow-clockwise"></i> Raffle Wheel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Status -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear"></i> System Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-{% if scheduler_status.running %}success{% else %}secondary{% endif %} me-2">
+                                {% if scheduler_status.running %}Auto{% else %}Manual{% endif %}
+                            </span>
+                            <span>Control Mode</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="badge bg-{% if scheduler_status.running %}success{% else %}warning{% endif %} me-2">
+                                {% if scheduler_status.running %}Running{% else %}Stopped{% endif %}
+                            </span>
+                            <span>Scheduler</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <div class="btn-group w-100" role="group">
+                            {% if scheduler_status.running %}
+                                <button class="btn btn-warning btn-sm" onclick="stopScheduler()">
+                                    <i class="bi bi-pause-circle"></i> Stop Auto-Sync
+                                </button>
+                                <button class="btn btn-info btn-sm" onclick="restartScheduler()">
+                                    <i class="bi bi-arrow-clockwise"></i> Restart
+                                </button>
+                            {% else %}
+                                <button class="btn btn-success btn-sm" onclick="startScheduler()">
+                                    <i class="bi bi-play-circle"></i> Start Auto-Sync
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <small class="text-muted">
+                    {% if scheduler_status.running %}
+                        Automatic participant sync every minute (winner selection remains manual)
+                    {% else %}
+                        Manual control mode - no automatic scheduling
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle"></i> Raffle Info
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Name:</strong> {{ config.RAFFLE_NAME }}</p>
+                <p class="mb-1"><strong>Mode:</strong> {% if scheduler_status.running %}Automatic{% else %}Manual{% endif %} Raffle Control</p>
+                <p class="mb-0"><strong>Notification:</strong> {{ config.NOTIFICATION_MINUTES_BEFORE }} min before selection</p>
+                {% if scheduler_status.running and scheduler_status.jobs %}
+                    <hr>
+                    <p class="mb-1"><strong>Active Jobs:</strong></p>
+                    {% for job in scheduler_status.jobs %}
+                        <small class="text-muted d-block">
+                            <i class="bi bi-clock"></i> {{ job.name }}
+                            {% if job.next_run_time %}
+                                (Next: {{ job.next_run_time[:19] }})
+                            {% endif %}
+                        </small>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-plus"></i> Recent Participants
+                </h5>
+                <a href="{{ url_for('participants') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_participants %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Entry Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for participant in recent_participants %}
+                                <tr>
+                                    <td>{{ participant.name or 'Anonymous' }}</td>
+                                    <td>{{ participant.email }}</td>
+                                    <td>
+                                        <small>{{ participant.entry_time[:10] }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No participants yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-trophy-fill"></i> Recent Winners
+                </h5>
+                <a href="{{ url_for('winners') }}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_winners %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Ticket ID</th>
+                                    <th>Win Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for winner in recent_winners %}
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-trophy text-warning me-1"></i>
+                                        {{ winner.name or 'Anonymous' }}
+                                    </td>
+                                    <td>
+                                        <code>{{ winner.ticket_id }}</code>
+                                    </td>
+                                    <td>
+                                        <small>{{ winner.win_time[:10] if winner.win_time else 'N/A' }}</small>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No winners yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function startRaffle() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/start-raffle')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error starting raffle: ' + error.message, 'danger');
+            });
+    }
+
+    function selectWinner() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/select-winner')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(`Winner selected: ${result.winner.name} (${result.winner.ticket_id})`, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error selecting winner: ' + error.message, 'danger');
+            });
+    }
+
+    function syncParticipants() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/sync-participants')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error syncing participants: ' + error.message, 'danger');
+            });
+    }
+
+    function generateQR() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/generate-qr', 'POST', { type: 'all' })
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast('QR codes generated successfully!', 'success');
+                    // Redirect to QR codes page
+                    setTimeout(() => window.location.href = '/qr-codes', 1000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error generating QR codes: ' + error.message, 'danger');
+            });
+    }
+
+    function startScheduler() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/scheduler/start', 'POST')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error starting scheduler: ' + error.message, 'danger');
+            });
+    }
+
+    function stopScheduler() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/scheduler/stop', 'POST')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error stopping scheduler: ' + error.message, 'danger');
+            });
+    }
+
+    function restartScheduler() {
+        const button = event.target;
+        const originalText = button.innerHTML;
+        
+        showLoading(button);
+        
+        apiCall('/api/scheduler/restart', 'POST')
+            .then(result => {
+                hideLoading(button, originalText);
+                if (result.success) {
+                    showToast(result.message, 'success');
+                    // Refresh page after 2 seconds
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showToast(result.message, 'danger');
+                }
+            })
+            .catch(error => {
+                hideLoading(button, originalText);
+                showToast('Error restarting scheduler: ' + error.message, 'danger');
+            });
+    }
+
+    // Auto-refresh statistics every 30 seconds
+    setInterval(() => {
+        apiCall('/api/statistics', 'GET')
+            .then(result => {
+                if (result.success) {
+                    // Update the statistics cards
+                    const stats = result.statistics;
+                    document.querySelector('.stat-card h3').textContent = stats.total_participants;
+                    document.querySelectorAll('.stat-card-success h3')[0].textContent = stats.total_winners;
+                    document.querySelectorAll('.stat-card-warning h3')[0].textContent = stats.eligible_participants;
+                    document.querySelectorAll('.stat-card-info h3')[0].textContent = (stats.completion_rate * 100).toFixed(1) + '%';
+                }
+            })
+            .catch(error => {
+                console.log('Failed to refresh statistics:', error);
+            });
+    }, 30000);
+</script>
+{% endblock %}

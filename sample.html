@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your AI Pricing Playbook is Reserved</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background-color: #fafbfc;
+      color: #1a1a1a;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    .email-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 48px 32px;
+      text-align: center;
+      color: white;
+    }
+    
+    .logo {
+      width: 48px;
+      height: 48px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 500;
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    
+    .header p {
+      font-size: 18px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+    
+    .content {
+      padding: 32px 32px;
+    }
+    
+    .greeting {
+      font-size: 20px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+    }
+    
+    .main-text {
+      font-size: 16px;
+      color: #4a5568;
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+    
+    .highlight-card {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 24px 0;
+      position: relative;
+    }
+    
+    .highlight-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 0 2px 2px 0;
+    }
+    
+    .highlight-text {
+      font-size: 16px;
+      color: #2d3748;
+      margin: 0;
+      font-weight: 400;
+    }
+    
+    .features-section {
+      margin: 24px 0;
+    }
+    
+    .features-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    
+    .feature-item {
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+    
+    .feature-text {
+      font-size: 14px;
+      color: #4a5568;
+      line-height: 1.4;
+    }
+    
+    .closing-text {
+      font-size: 16px;
+      color: #4a5568;
+      margin: 24px 0;
+      text-align: center;
+    }
+    
+    .footer {
+      background: #f8fafc;
+      padding: 24px;
+      text-align: center;
+      border-top: 1px solid #e2e8f0;
+    }
+    
+    .team-signature {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+    
+    .footer-links {
+      margin: 12px 0;
+    }
+    
+    .footer-links a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 400;
+      margin: 0 8px;
+    }
+    
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+    
+    .footer-copyright {
+      font-size: 14px;
+      color: #718096;
+      margin-top: 12px;
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 600px) {
+      .email-container {
+        margin: 0;
+        border-radius: 0;
+      }
+      
+      .header {
+        padding: 32px 24px;
+      }
+      
+      .header h1 {
+        font-size: 28px;
+      }
+      
+      .header p {
+        font-size: 16px;
+      }
+      
+      .content {
+        padding: 32px 24px;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      
+      .feature-item {
+        padding: 12px;
+      }
+      
+      .footer {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="content">
+      <p class="greeting">Hey [First Name],</p>
+      
+      <p class="main-text">
+        Thanks for signing up. Your copy of <strong>The AI Pricing Playbook</strong> is reserved.
+      </p>
+      
+      <div class="highlight-card">
+        <p class="highlight-text">
+          We'll send the e-book straight to your inbox on October 2nd when it goes live. If you're attending #VapiCon, you can also grab a printed copy there!
+        </p>
+      </div>
+      
+      <div class="features-section">
+        <h3 class="features-title">What you'll get in the playbook:</h3>
+        <div class="features-grid">
+          <div class="feature-item">
+            <div class="feature-text">Proven pricing strategies for AI products</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-text">Real-world case studies and examples</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-text">Step-by-step implementation guides</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-text">Common pitfalls and how to avoid them</div>
+          </div>
+        </div>
+      </div>
+      
+      <p class="closing-text">
+        Until then, stay tuned.
+      </p>
+    </div>
+    
+    <div class="footer">
+      <p class="team-signature">— Team Flexprice</p>
+      <div class="footer-links">
+        <a href="https://docs.flexprice.io/">Docs</a>
+        <a href="https://flexprice.io">Website</a>
+      </div>
+      <p class="footer-copyright">© 2025 Flexprice. All rights reserved.</p>
+    </div>
+  </div>
+</body>
+</html>
